@@ -1,24 +1,25 @@
-import React from 'react';
-function BookResults({books}) {
-    // const books = []
-    console.log(books)
-    const bookListItems = books.map( (book, index) => 
-        <div className="col-3 mt-3 mb-3"  key={index}>
-            <div className="border product">
-                <div></div>
-                <div><b>{book.bookName}</b></div>
-                <div>{book.authorName}</div>
-            </div>
-        </div>
-    );
+import { coverHue, coverInitial } from '../utils/coverHue.js';
+import './BookResults.css';
 
-    return(
-        <div className="mt-5">
-            <div className="row mb-5 results-container ">
-                {bookListItems}
+export default function BookResults({ books, loading }) {
+  return (
+    <ul className={`book-grid${loading ? ' is-loading' : ''}`} aria-busy={loading || undefined}>
+      {books.map((book) => (
+        <li className="book-grid__item" key={book.id}>
+          <article
+            className="book-card"
+            style={{ '--cover-hue': coverHue(book.id ?? book.bookName) }}
+          >
+            <div className="book-card__cover" aria-hidden="true">
+              {coverInitial(book.bookName)}
             </div>
-        </div>
-    )
+            <div className="book-card__body">
+              <h3 className="book-card__title">{book.bookName}</h3>
+              <p className="book-card__author">{book.authorName}</p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
 }
-
-export default BookResults;

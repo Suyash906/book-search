@@ -1,0 +1,170 @@
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity var(--duration) var(--ease);
+}
+
+.book-grid.is-loading {
+  opacity: 0.5;
+}
+
+.book-grid__item {
+  display: flex;
+  container: card / inline-size;
+}
+
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.book-card:hover,
+.book-card:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.book-card:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-card:hover,
+  .book-card:focus-within {
+    transform: none;
+  }
+}
+
+/* Decorative generated cover: hue comes from --cover-hue (set per book in JSX). */
+.book-card__cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background:
+    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.25), transparent 45%),
+    linear-gradient(
+      135deg,
+      hsl(var(--cover-hue, 220) 70% var(--cover-light)),
+      hsl(calc(var(--cover-hue, 220) + 40) 65% var(--cover-dark))
+    );
+  color: rgb(255 255 255 / 0.92);
+  font-size: 2.5rem;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  user-select: none;
+}
+
+.book-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.book-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.book-card__author {
+  margin-top: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Single-column (phone) cards: cover on the side for a denser list. */
+@container card (min-width: 17.5rem) {
+  .book-card {
+    flex-direction: row;
+  }
+
+  .book-card__cover {
+    flex: 0 0 5.5rem;
+    aspect-ratio: auto;
+    min-height: 6.5rem;
+    font-size: 2rem;
+  }
+
+  .book-card__body {
+    justify-content: center;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .book-card__author {
+    margin-top: 0;
+  }
+}
+
+/* Skeleton placeholders (decorative, aria-hidden). */
+.book-card--skeleton {
+  box-shadow: none;
+}
+
+.book-card--skeleton:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+      90deg,
+      var(--color-skeleton) 0%,
+      var(--color-skeleton-shine) 50%,
+      var(--color-skeleton) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.book-card--skeleton .book-card__cover {
+  border-radius: 0;
+}
+
+.skeleton--line {
+  height: 0.9rem;
+  width: 85%;
+}
+
+.skeleton--short {
+  width: 55%;
+  margin-top: var(--space-2);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
