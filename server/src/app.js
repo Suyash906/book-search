@@ -20,7 +20,7 @@ const { createHealthRouter } = require('./routes/health');
 
 function buildCorsOptions(origins) {
   return {
-    origin: origins.includes('*') ? '*' : origins,
+    origin: [...origins],
     methods: ['GET', 'HEAD', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'x-api-key', 'x-request-id'],
     exposedHeaders: ['x-request-id'],

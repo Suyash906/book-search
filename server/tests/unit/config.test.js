@@ -11,6 +11,12 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ MONGO_URI: 'http://x' })).toThrow(/MONGO_URI/);
   });
 
+  it('rejects a wildcard or malformed CORS origin', () => {
+    for (const CORS_ORIGINS of ['*', 'http://a.com,*', 'a.com', 'http://a.com/']) {
+      expect(() => loadConfig({ MONGO_URI: 'mongodb://localhost/db', CORS_ORIGINS })).toThrow(/CORS_ORIGINS/);
+    }
+  });
+
   it('applies defaults', () => {
     const c = loadConfig({ MONGO_URI: 'mongodb://localhost/db' });
     expect(c).toMatchObject({

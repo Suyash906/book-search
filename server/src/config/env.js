@@ -31,7 +31,22 @@ const envSchema = z.object({
       .enum(['primary', 'primaryPreferred', 'secondary', 'secondaryPreferred', 'nearest'])
       .default('secondaryPreferred'),
   ),
-  CORS_ORIGINS: z.preprocess(emptyToUndefined, z.string().default('http://localhost:5173')),
+  // Explicit allow-list of http(s) origins; a wildcard ("*") is deliberately not supported.
+  CORS_ORIGINS: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .default('http://localhost:5173')
+      .refine(
+        (v) =>
+          v
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .every((o) => /^https?:\/\/[^\s/*]+$/.test(o)),
+        'CORS_ORIGINS must be a comma-separated list of http(s) origins (no "*", paths or trailing slashes)',
+      ),
+  ),
   API_KEY: optionalString,
   REDIS_URL: optionalString,
   CACHE_TTL_SECONDS: intFromEnv(60, { min: 0, max: 86400 }),
