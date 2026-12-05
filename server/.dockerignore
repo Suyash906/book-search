@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log*
+coverage
+test
+tests
+__tests__
+**/*.test.js
+**/*.spec.js
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.eslintcache
+Dockerfile
+.dockerignore
+*.md

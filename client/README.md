@@ -1,68 +1,82 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Book Search – client
 
-## Available Scripts
+React 18 single-page app (built with Vite) for searching the book catalogue by
+title. It talks to the API in `../server` (`GET /api/v1/books`).
 
-In the project directory, you can run:
+## Requirements
 
-### `npm start`
+- Node.js 20+
+- The API running locally on `http://localhost:3002` for development
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Scripts
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+| Command           | What it does                                                       |
+| ----------------- | ------------------------------------------------------------------ |
+| `npm run dev`     | Dev server on http://localhost:5173; proxies `/api` to `:3002`      |
+| `npm run build`   | Production build into `dist/`                                       |
+| `npm run preview` | Serve the production build locally (also proxies `/api`)            |
+| `npm test`        | Run unit/component tests once (Vitest + React Testing Library)      |
+| `npm run lint`    | ESLint (flat config, React + React Hooks rules)                     |
 
-### `npm test`
+## Configuration
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Copy `.env.example` to `.env` if you need to change anything:
 
-### `npm run build`
+- `VITE_API_URL` – base URL of the API, no trailing slash. Empty (default)
+  means same origin: requests go to `/api/...`, which the Vite dev/preview
+  server and the production nginx container proxy to the API. This value is
+  baked in at build time. A cross-origin API must allow this origin in its
+  `CORS_ORIGINS`.
+- `API_PROXY_TARGET` (dev/preview only, not exposed to the browser) – where the
+  Vite proxy forwards `/api`; defaults to `http://localhost:3002`.
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Behaviour
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+- Input is trimmed and debounced (300 ms); in-flight requests are aborted when
+  the query or page changes, so stale responses never replace newer ones.
+- Results use cursor (keyset) pagination: Next follows `nextCursor`, Previous
+  pops a stack of cursors.
+- The query and page are kept in the URL (`?q=…&page=…&cursor=…`), so refresh,
+  sharing and the back/forward buttons work. When a page > 1 is opened from a
+  shared link, Previous may restart at page 1 because earlier cursors are not
+  known.
+- Loading, error (with retry), empty and initial states are announced via an
+  `aria-live` status region.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Layout
 
-### `npm run eject`
+```
+src/
+  api/books.js              API client (URL building, error parsing)
+  hooks/useBookSearch.js    fetch + abort + status for one page of results
+  hooks/useDebouncedValue.js
+  hooks/useSearchUrlState.js query/page/cursor stack <-> URL
+  components/               SearchForm, BookResults(+Skeleton), Pagination (+ co-located .css)
+  styles/tokens.css         design tokens (colour, spacing, radii, shadows, fonts, layout)
+  styles/base.css           reset, typography, buttons, .visually-hidden, reduced motion
+  utils/coverHue.js         deterministic hue/monogram for the generated book covers
+  App.jsx, App.css, main.jsx
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Styling
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+No CSS framework: plain CSS files built on CSS Grid and Flexbox (~10 kB, ~3 kB
+gzipped). Each component imports its own stylesheet; shared values live as
+custom properties in `src/styles/tokens.css`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
-
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+- **Tokens**: palette chosen for WCAG AA contrast, with a dark theme via
+  `prefers-color-scheme`. Fonts are the system stack, and there are no external
+  fonts, images or CDNs, so the nginx CSP (`default-src 'self'`) is respected.
+- **Layout**: the page shell is a 3-column grid (fluid `clamp()` gutters, content
+  capped at `--content-max`), with header / main / footer areas. The search bar is
+  sticky with a translucent blurred backdrop. Results use
+  `repeat(auto-fill, minmax(min(100%, 14rem), 1fr))`.
+- **Cards**: the decorative cover is a gradient whose hue is set per book through
+  the `--cover-hue` custom property. A container query switches a card to a
+  horizontal layout when it is wide (single-column phone layout).
+- **Responsive**: mobile-first, fluid type via `clamp()`. Below 22.5rem (360px) the
+  Clear and pagination buttons stack full-width. Interactive controls are at least
+  44px tall. Animations are disabled under `prefers-reduced-motion`.
+- **States**: skeleton cards (`aria-hidden`) while the first page loads; hint and
+  empty states render the `aria-live` status as a centred panel; errors are a
+  `role="alert"` panel with Retry.
