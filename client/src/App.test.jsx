@@ -89,6 +89,10 @@ describe('App', () => {
     render(<App />);
     await user.type(screen.getByRole('searchbox'), 'zzz');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No books found.'));
+    const status = screen.getByRole('status');
+    // A static "no results" icon, never a spinner.
+    expect(status.querySelector('.spinner')).toBeNull();
+    expect(status.querySelector('svg[data-variant="empty"]')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('shows the API error message and retries', async () => {

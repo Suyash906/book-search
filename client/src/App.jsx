@@ -3,6 +3,7 @@ import SearchForm from './components/SearchForm.jsx';
 import BookResults from './components/BookResults.jsx';
 import BookResultsSkeleton from './components/BookResultsSkeleton.jsx';
 import Pagination from './components/Pagination.jsx';
+import StatusIcon from './components/StatusIcon.jsx';
 import { useBookSearch } from './hooks/useBookSearch.js';
 import { useDebouncedValue } from './hooks/useDebouncedValue.js';
 import { normalizeQuery, useSearchUrlState } from './hooks/useSearchUrlState.js';
@@ -67,6 +68,8 @@ export default function App() {
 
           <div role="status" aria-live="polite" aria-atomic="true" className={statusClass}>
             {loading && <span className="spinner" aria-hidden="true" />}
+            {!q && <StatusIcon variant="hint" />}
+            {isEmpty && q && <StatusIcon variant="empty" />}
             {statusText({ q, page, status, items })}
           </div>
 
